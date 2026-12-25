@@ -182,8 +182,13 @@ namespace TJ
             int count = Math.Min(TwistCount(battleNumber, held), order.Length);
             for (int i = 0; i < count; i++)
             {
-                OrdealId twist = order[(slot + i * NODES_PER_LAYER) % order.Length];
-                if (!twists.Contains(twist)) twists.Add(twist);
+                // Deal the shuffled pool across the layer's slots without wrapping. A wrap (% order.Length)
+                // let two nodes on a layer share a twist, and let one node's picks land on the same index
+                // twice, once the eligible pool shrank below NODES_PER_LAYER * count (late March, many Twist
+                // Ordeals held). With a pool that small a node now gets fewer twists, never a duplicate.
+                int index = slot + i * NODES_PER_LAYER;
+                if (index >= order.Length) break;
+                twists.Add(order[index]);
             }
             return twists;
         }
